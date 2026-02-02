@@ -3,8 +3,8 @@
 import { Note } from "@/types/note";
 import { User } from "@/types/user";
 import { RegisterRequest, LoginRequest } from "@/types/auth";
-import { nextServer } from "./api";
 import { isAxiosError } from "axios";
+import { api } from "./api";
 
 export interface FetchNotesResponse {
   notes: Note[];
@@ -13,10 +13,14 @@ export interface FetchNotesResponse {
 
 const DEFAULT_TAGS = ["Todo", "Personal", "Work", "Shopping", "Meeting"];
 
-export async function registerClient(data: RegisterRequest): Promise<User> {
+// ---------- AUTH ----------
+
+export async function registerClient(
+  data: RegisterRequest
+): Promise<User> {
   try {
-    const { data: user } = await nextServer.post<User>("/auth/register", data);
-    return user;
+    const res = await api.post<User>("/auth/register", data);
+    return res.data;
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Registration failed");
@@ -25,10 +29,12 @@ export async function registerClient(data: RegisterRequest): Promise<User> {
   }
 }
 
-export async function loginClient(data: LoginRequest): Promise<User> {
+export async function loginClient(
+  data: LoginRequest
+): Promise<User> {
   try {
-    const { data: user } = await nextServer.post<User>("/auth/login", data);
-    return user;
+    const res = await api.post<User>("/auth/login", data);
+    return res.data;
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Login failed");
@@ -39,7 +45,7 @@ export async function loginClient(data: LoginRequest): Promise<User> {
 
 export async function logoutClient(): Promise<void> {
   try {
-    await nextServer.post("/auth/logout");
+    await api.post("/auth/logout");
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Logout failed");
@@ -50,7 +56,7 @@ export async function logoutClient(): Promise<void> {
 
 export async function checkSession(): Promise<void> {
   try {
-    await nextServer.get("/auth/session");
+    await api.get("/auth/session");
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Session check failed");
@@ -59,10 +65,12 @@ export async function checkSession(): Promise<void> {
   }
 }
 
+// ---------- USER ----------
+
 export async function getUserProfile(): Promise<User> {
   try {
-    const { data: user } = await nextServer.get<User>("/users/me");
-    return user;
+    const res = await api.get<User>("/users/me");
+    return res.data;
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Unauthorized");
@@ -75,8 +83,8 @@ export async function updateUser(
   update: Partial<{ username: string }>
 ): Promise<User> {
   try {
-    const { data: user } = await nextServer.patch<User>("/users/me", update);
-    return user;
+    const res = await api.patch<User>("/users/me", update);
+    return res.data;
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Update failed");
@@ -84,6 +92,8 @@ export async function updateUser(
     throw new Error("Update failed");
   }
 }
+
+// ---------- NOTES ----------
 
 export async function fetchNotesClient(
   search = "",
@@ -96,13 +106,12 @@ export async function fetchNotesClient(
       page: String(page),
       perPage: String(perPage),
     };
+
     if (search) params.search = search;
     if (tag && tag.toLowerCase() !== "all") params.tag = tag;
 
-    const { data } = await nextServer.get<FetchNotesResponse>("/notes", {
-      params,
-    });
-    return data;
+    const res = await api.get<FetchNotesResponse>("/notes", { params });
+    return res.data;
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Fetching notes failed");
@@ -113,8 +122,8 @@ export async function fetchNotesClient(
 
 export async function fetchNoteById(id: string): Promise<Note> {
   try {
-    const { data } = await nextServer.get<Note>(`/notes/${id}`);
-    return data;
+    const res = await api.get<Note>(`/notes/${id}`);
+    return res.data;
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Fetching note failed");
@@ -129,8 +138,8 @@ export async function createNote(note: {
   tag: string;
 }): Promise<Note> {
   try {
-    const { data } = await nextServer.post<Note>("/notes", note);
-    return data;
+    const res = await api.post<Note>("/notes", note);
+    return res.data;
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Creating note failed");
@@ -141,8 +150,8 @@ export async function createNote(note: {
 
 export async function deleteNoteClient(id: string): Promise<Note> {
   try {
-    const { data } = await nextServer.delete<Note>(`/notes/${id}`);
-    return data;
+    const res = await api.delete<Note>(`/notes/${id}`);
+    return res.data;
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(error.response?.data?.message || "Deleting note failed");
@@ -151,12 +160,15 @@ export async function deleteNoteClient(id: string): Promise<Note> {
   }
 }
 
+// ---------- TAGS ----------
+
 export async function getTagsClient(): Promise<string[]> {
   try {
     const res = await fetchNotesClient();
-    const tagsFromNotes: string[] = Array.from(
+    const tagsFromNotes = Array.from(
       new Set(res.notes.map((note) => note.tag))
     );
+
     return Array.from(new Set([...DEFAULT_TAGS, ...tagsFromNotes]));
   } catch (error) {
     console.error("Cannot fetch tags:", error);
