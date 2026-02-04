@@ -3,7 +3,9 @@ import { Note } from "@/types/note";
 import { RegisterRequest, LoginRequest, SessionResponse } from "@/types/auth";
 import { cookies } from "next/headers";
 import { api } from "./api";
-import { isAxiosError } from "axios";
+import { isAxiosError, AxiosResponse } from "axios";
+
+
 
 const DEFAULT_TAGS = ["Todo", "Personal", "Work", "Shopping", "Meeting"];
 
@@ -67,23 +69,34 @@ export async function logoutServer(): Promise<void> {
   }
 }
 
-export async function checkSession(
-  refreshToken: string
-): Promise<SessionResponse> {
+
+export async function checkSession(): Promise<
+  AxiosResponse<SessionResponse>
+> {
   try {
-    const res = await api.post<SessionResponse>("/auth/refresh", {
-      refreshToken,
+    const cookieStore = await cookies();
+
+    const cookieHeader = cookieStore
+      .getAll()
+      .map((c) => `${c.name}=${c.value}`)
+      .join("; ");
+
+    return await api.get<SessionResponse>("/auth/session", {
+      headers: {
+        Cookie: cookieHeader,
+      },
     });
-    return res.data;
   } catch (error) {
     if (isAxiosError(error)) {
       throw new Error(
-        error.response?.data?.message || "Session refresh failed"
+        error.response?.data?.message || "Session check failed"
       );
     }
-    throw new Error("Session refresh failed");
+    throw new Error("Session check failed");
   }
 }
+
+
 
 // -------- USER --------
 

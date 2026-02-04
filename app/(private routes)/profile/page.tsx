@@ -27,8 +27,8 @@ export default async function Profile() {
 
   try {
     user = await getUserProfile();
-  } catch (err) {
-    console.error("Failed to fetch user profile:", err);
+  } catch (error) {
+    console.error("Failed to fetch user profile:", error);
   }
 
   if (!user) {
@@ -52,11 +52,12 @@ export default async function Profile() {
 
         <div className={css.avatarWrapper}>
           <Image
-            src="https://ac.goit.global/fullstack/react/notehub-og-meta.jpg"
-            alt="User Avatar"
+            src={user.avatar || "/default-avatar.png"}
+            alt={`${user.username ?? "User"} avatar`}
             width={150}
             height={150}
             className={css.avatar}
+            priority
           />
         </div>
 
