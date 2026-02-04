@@ -1,6 +1,5 @@
 "use client";
 
-import { AxiosResponse } from "axios";
 import { Note } from "@/types/note";
 import { User } from "@/types/user";
 import { RegisterRequest, LoginRequest } from "@/types/auth";
@@ -33,11 +32,11 @@ export async function logoutClient(): Promise<void> {
   await api.post("/auth/logout");
 }
 
-export async function checkSessionClient(): Promise<AxiosResponse> {
-  return api.get("/auth/session");
+export async function checkSessionClient(): Promise<void> {
+  await api.get("/auth/session");
 }
 
-// alias, який очікує AuthProvider
+// 🔥 alias ДЛЯ AuthProvider
 export const checkSession = checkSessionClient;
 
 // ---------- USER ----------
@@ -93,13 +92,17 @@ export async function deleteNoteClient(id: string): Promise<Note> {
   return res.data;
 }
 
+// 🔥 alias ДЛЯ компонентів
+export const createNote = createNoteClient;
+export const fetchNoteById = fetchNoteByIdClient;
+
 // ---------- TAGS ----------
 
 export async function getTagsClient(): Promise<string[]> {
   try {
     const res = await fetchNotesClient();
     const tagsFromNotes = Array.from(
-      new Set(res.notes.map(note => note.tag))
+      new Set(res.notes.map((note) => note.tag))
     );
 
     return Array.from(new Set([...DEFAULT_TAGS, ...tagsFromNotes]));
