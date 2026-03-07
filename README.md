@@ -30,11 +30,6 @@ It helps keep your thoughts organized and accessible whether you are at home or 
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" width="40" height="40"/> &nbsp;
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" width="40" height="40"/>  
 
----
-
-## 💻 Demo
-
-![NoteHub Screenshot](./15578d84-49da-4ea4-8e6f-3ac562fafb61.png)  
 
 ---
 
